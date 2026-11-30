@@ -56,11 +56,11 @@ not "the working session", and it does not stretch to wherever the work happened
 two bullets on two comments:
 
 ```markdown
-### 2026/09/14
-- `21.50 - 23.59` [owner/repo]: <what was done>
+# 2026/09/14
+- [x] `21.50 - 23.59` : <what was done>
 
-### 2026/09/15
-- `00.00 - 00.14` [owner/repo]: <the continuation>
+# 2026/09/15
+- [x] `00.00 - 00.14` : <the continuation>
 ```
 
 Never write an end time smaller than the start time, never write `24.30` or `25.00`, and
@@ -204,14 +204,14 @@ Build each day's detail from two sources of truth, then attach evidence.
    ```
    Use the 7-digit sha for the evidence link (`.../tree/<7hex>#<section>`).
 
-3. **Verify + compose** as **hourly summary bullets** (see `daily-log.md` Formatting
-   Standards): one bullet per interval `` `HH.MM - HH.MM` [owner/repo]: [<achieved
+3. **Verify + compose** in the lab's default day template (`daily-log.md` Formatting
+   Standards): one bullet per interval `` - [x] `HH.MM - HH.MM` : [<achieved
    target>](doc link) ``, linking the **study-notes documentation** at that commit
    (`.../tree/<7hex>#<section>`, resolved via the tool's `--link-to-files`). Never link
    the bare `/commit/<hash>`. Times come from the **worklog**; if a `start` is missing
    there, take the interval from `stm-window.sh`, then from the day's `termlog.command`
    window for that repo; only when no worklog, STM window, termlog, or calendar source
-   covers it, write `??:?? - HH.MM` and flag for review.
+   covers it, write `??.?? - HH.MM` and flag for review.
 
    **Never turn the user's words into a clock time.** "After lunch", "this afternoon" or
    "in the morning" are not times. Run `stm-window.sh --repo <owner>/<repo> --since <day>
@@ -225,11 +225,17 @@ Build each day's detail from two sources of truth, then attach evidence.
    achieved* in each interval; the linked study-notes carry the detail. Rules:
    - One line per interval: verb-first, past tense, **≤ 12 words** before the link
      (e.g. `Restructured the SOP into a checklist-first README`).
-   - **No sub-bullets.** Never enumerate commits, files, or steps under a bullet — that
-     detail lives in the linked study-notes. Several commits toward one target = one
-     bullet naming the target, linked to the primary study-notes doc. Two genuinely
-     distinct targets in one interval = two bullets sharing the time range, not
-     sub-bullets.
+   - **One time range, one parent bullet.** Several outcomes in the same interval go
+     under one parent bullet: the time range and a one-line summary of the work in that
+     interval, then an indented checklist with one `- [x] [outcome](link)` per job. Never
+     write two top-level bullets with the same time range (Ian, 2026/11/10). Several
+     commits toward one target are still one job, not one line per commit; files and
+     steps stay in the linked notes:
+     ```markdown
+     - [x] `16.54 - 22.32` : 10,000-replication campaign made ready to run on the server
+       - [x] [Server setup, launcher and status scripts](<link>)
+       - [x] [ns-3 scaling probe to choose WORKERS per machine](<link>)
+     ```
    - **Never copy an earlier day.** Before you post, compare the draft with the member's
      earlier entries. Each day has at least one new `- [x]` result line, linked at that
      day's own commit hash. A line with the same words and the same link as an earlier
@@ -243,7 +249,8 @@ Build each day's detail from two sources of truth, then attach evidence.
    - **Distil, don't copy** commit messages: drop file lists, parentheticals,
      flag/tool names, and markers like `(parallel)` / `(N commits)` — overlapping time
      ranges already show concurrency.
-   - **Short-term Goal** = one plain line, the day's main target, ≤ 10 words.
+   - **Short-Term Goal** = one plain line after `**Short-Term Goal**:`, the day's main
+     target, ≤ 10 words.
    - **Collapse bulk commits** (e.g. a propagation across N repos) into one bullet, and
      **merge consecutive same-`[owner/repo]` intervals** into one bullet with an
      extended end time (the LTM keeps the detail; the daily-log is the summary).
@@ -273,10 +280,24 @@ Build each day's detail from two sources of truth, then attach evidence.
    - **LINE summary lines** follow the same rule, with the reference in brackets and no
      link: `Sec. 1.1: finish the dynamic RA-RU part (10/06 Prof. Gu)`.
 
-   **Match the format of the latest comment on the issue.** Before you compose, read the
-   member's most recent day comment and copy its section names and bullet shape. The
-   template above is only a fallback. Ian's issue (#366) uses
-   ``- [x] `hh.mm - hh.mm` : [outcome](link)`` under a `**Daily-Log**:` heading.
+   **Use the lab's default day template** (SOP `daily-log.md`, Formatting Standards).
+   No `**Reviewed by**:` line and no AI marker: the member's yes on the preview is the
+   review.
+
+   ```markdown
+   # yyyy/mm/dd
+
+   **Short-Term Goal**: <the day's main output, one line>
+
+   **Daily-Log**:
+   - [x] `hh.mm - hh.mm` : [<outcome>](evidence link with 7-digit commit hash)
+   - [x] `hh.mm - hh.mm` : <outcome> (no commit)
+   - [x] `hh.mm - hh.mm` : <one-line summary of a long range with several jobs>
+     - [x] [<job 1 outcome>](evidence link with 7-digit commit hash)
+     - [x] [<job 2 outcome>](evidence link with 7-digit commit hash)
+   - [x] `hh.mm - hh.mm` : <what was presented or decided>, [<Meeting title>](meeting-minutes link).
+   - [ ] `hh.mm - hh.mm` : <target not reached> — pending: <reason>
+   ```
 
    **Partial sick leave** is its own bullet, placed before the work bullets:
    ``- `09.00 - 12.00` : `SICK LEAVE` — <reason in the user's words>``. If the user did not
@@ -317,7 +338,7 @@ Build each day's detail from two sources of truth, then attach evidence.
    - **Daily-plan comment exists** (posted in the morning via the `daily-plan`
      skill — targets as `- [ ]` checklist items with optional time ticks):
      **edit that comment in place** — convert each achieved target into its
-     `hh:mm - hh:mm` duration bullet with an evidence link; keep unachieved
+     `hh.mm - hh.mm` duration bullet with an evidence link; keep unachieved
      targets as `- [ ]` with a ` — pending: <reason>` suffix (they roll into the
      next morning's plan).
    - **Daily-log comment exists**: update it in place — fill missing end times,
@@ -326,6 +347,24 @@ Build each day's detail from two sources of truth, then attach evidence.
      format.
 
    Never leave two comments for one day.
+
+## Step 2b — Newest meeting transcript (every run)
+
+Before the report, look for a meeting recording that has no minutes yet. Read-only.
+
+1. List `*.vtt` and `*.txt` in `~/Downloads` and `~/Documents/Meeting-Transcripts/<yyyy>/`
+   with a `yyyymmdd` file-name date inside the days being logged (else the last 7 days).
+2. Read the Thesis Discussion issue's minutes headings and their `Recording:` lines
+   (`PREFS_THESIS_ISSUE`; for the lab meeting, the year's Meeting Minutes issue).
+3. A transcript whose file name no minutes name is **unprocessed**. Say so in one line
+   (file, date, length) and offer `/meeting-minutes`. A day that has a Prof. bullet in
+   the daily-log but no minutes comment is a gap, so list it too.
+4. Never upload or post a transcript. Copying it into `~/Documents/Meeting-Transcripts/`
+   is the only write, and only inside `/meeting-minutes`.
+5. If nothing is newer than the last minutes, say "no new transcript" in one line.
+
+A Teams link is not read here. The member exports the `.vtt` (Teams: meeting chat →
+Recap → Transcript → Download) into `~/Downloads`; this step then finds it.
 
 ## Step 3 — Map the request to a command
 
@@ -341,7 +380,7 @@ show output, confirm, then re-run with the apply flag.
 | Reminder | `main.py --generate-reminder reminder.md --since DATE` | read-only; then show it |
 | Log today / specific day | compose entry, then post | — |
 
-Single-day / sick leave / holiday: `### YYYY/MM/DD` heading for a new comment (keep the
+Single-day / sick leave / holiday: `# YYYY/MM/DD` heading for a new comment (keep the
 member's own heading on an existing one), `HH.MM` dot ticks, evidence links. Sick leave =
 `` `SICK LEAVE` ``; holiday = `` `HOLIDAY` ``. A part-day sick leave is a timed bullet;
 see *Partial sick leave* in Step 2.

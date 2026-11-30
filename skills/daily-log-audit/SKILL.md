@@ -98,16 +98,20 @@ bodies; a small scratch script, not per-day LLM calls):
 
 **Conformance checks (current SOP):**
 
-1. Heading `### yyyy/mm/dd`; exactly **one comment per day**; `**Reviewed by**:` line present.
-2. **Short-term Goal** = one plain line, ≤ 10 words.
-3. Every bullet is `` `HH.MM - HH.MM` [owner/repo]: [<achieved target>](link) `` —
-   verb-first, past tense, ≤ 12 words before the link.
+1. Heading `# yyyy/mm/dd`; exactly **one comment per day**; no `**Reviewed by**:` line,
+   no `🤖 AI-generated` marker, no `<Upcoming targets>` line.
+2. `**Short-Term Goal**:` = one plain line on the same line, ≤ 10 words.
+3. `**Daily-Log**:` heading; every bullet is a checkbox
+   `` - [x] `HH.MM - HH.MM` : [<achieved target>](link) `` (period, not colon) —
+   outcome-first, ≤ 12 words before the link.
 4. Evidence links point at **study-notes documentation at the commit**
    (`.../tree/<7hex>#<section>`) — flag any bare `/commit/<hash>` link.
-5. **No sub-bullets**; bulk commits collapsed to one bullet; consecutive
-   same-`[owner/repo]` intervals merged into one bullet with an extended end time.
+5. **One time range, one parent bullet**: several jobs in one range sit under one
+   parent (range + one-line summary, no link) as an indented `- [x] [job](link)`
+   checklist with no times; never two top-level bullets with the same range. Bulk
+   commits collapsed to one job; consecutive same-project intervals merged.
 6. Bullet times fall inside an LTM worklog interval for that repo-day (±15 min
-   tolerance); unknown starts written `??:?? - HH.MM`, never invented.
+   tolerance); unknown starts written `??.?? - HH.MM`, never invented.
 7. Only lab-org `[owner/repo]` tags.
 8. **No copied day.** Compare each day with all earlier days, with times and dates removed.
    A day whose lines all appear in earlier entries, whose only lab links repeat earlier
@@ -121,10 +125,10 @@ and `MISSING` days move to step 3.**
 ### 3. Rewrite / fill — minimal LLM
 
 - **`REWRITE` days**: recompose the comment body in the current SOP format from
-  three inputs — the existing body (preserve achieved targets, `Reviewed by` value,
-  and any human-written notes), the LTM intervals (authoritative times), and the
+  three inputs — the existing body (preserve achieved targets and any human-written
+  notes; drop the `Reviewed by`, AI-marker and `<Upcoming targets>` lines), the LTM intervals (authoritative times), and the
   commit evidence links. Distil old verbose bullets to target-first ≤ 12 words;
-  fold sub-bullets into their parent; replace `/commit/<hash>` links with the
+  group same-range bullets under one parent; replace `/commit/<hash>` links with the
   `tree/<7hex>#<section>` form (resolve via the tool's `--link-to-files`). Never
   drop information that has no new home — carry it into the linked study-notes or
   flag it in the report.
@@ -147,5 +151,4 @@ with `reorder-comments.py --since <epoch> --until today` (dry-run → confirm �
 Read-only until the triage table and diffs are shown and the user confirms. A full
 audit touches the whole history — hundreds of comments — so always show the
 `REWRITE` count before applying, apply in batches, and require a separate explicit
-confirmation for the reorder step. `Reviewed by` values written by humans are never
-cleared. Verify-only run (`--check`) posts nothing.
+confirmation for the reorder step. Verify-only run (`--check`) posts nothing.

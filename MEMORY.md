@@ -139,3 +139,8 @@ section; resynced.
 **Duration**:
 - 2026/10/07_17:49 - 2026/10/08_11:05: rewrote the daily-log and daily-plan skills from the 10/07-10/08 sessions.
 **Summary**: /daily-log now reads STM before drafting times, finds the day comment by date at any heading level, keeps a member-written comment verbatim and previews every write. Both skills end with a LINE draft in the lab group's fixed format, and items are one short outcome line with a meeting reference. The pending-action list is owned by /action-sync.
+
+### 2026/11/30 — [HASH7] "Use the default day template in the daily skills"
+**Duration**:
+- 2026/11/25_15:41 - 16:04 (0.4h): Rewrote the daily-log, daily-log-audit and daily-plan skills for the new day template.
+**Summary**: This commit moves the three daily skills to the lab's default day template. An entry now has a level-one date heading, a Short-Term Goal line, a Daily-Log heading and checkbox bullets with hh.mm ranges. It has no Reviewed by line, AI marker or Upcoming targets line. Jobs that share one time range sit under one parent bullet.

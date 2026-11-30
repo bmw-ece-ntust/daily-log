@@ -35,19 +35,14 @@ so the evening log patches it in place — but targets are a checklist and time
 ticks are **optional**:
 
 ```markdown
-### yyyy/mm/dd
+# yyyy/mm/dd
 
-**Reviewed by**:
+**Short-Term Goal**: <the day's main output, one line>
 
-**Short-term Goal**
-
-- [ ] <measurable deliverable>
-
-**Daily-logs**:
-
+**Daily-Log**:
 - [ ] <target>
-- [ ] `hh:mm` : <target>
-- [ ] `hh:mm - hh:mm` : <target>
+- [ ] `hh.mm` : <target>
+- [ ] `hh.mm - hh.mm` : <target>
 ```
 
 Time-tick rules per checklist item:
@@ -55,17 +50,17 @@ Time-tick rules per checklist item:
 | Form | When |
 | --- | --- |
 | `- [ ] <target>` | User hasn't defined today's agenda time for it |
-| `` - [ ] `hh:mm` : <target> `` | A **deadline** is known |
-| `` - [ ] `hh:mm - hh:mm` : <target> `` | A **duration** is defined (e.g. a meeting) |
+| `` - [ ] `hh.mm` : <target> `` | A **deadline** is known |
+| `` - [ ] `hh.mm - hh.mm` : <target> `` | A **duration** is defined (e.g. a meeting) |
 
 - **Targets are measurable deliverables** — an observable output (a figure, a
   passing test, a merged PR, a doc section), never a vague activity
   ("study X", "try Y"). Verb-first, ≤ 12 words.
 - **No evidence links at plan time** — links are added in the evening when a
   target is achieved.
-- **Short-term Goal** = the day's main target per project, ≤ 10 words.
-- Leave `**Reviewed by**:` empty; if the AI drafted the plan, end with the
-  `🤖 AI-generated` marker line.
+- **Short-Term Goal** = the day's main target, one line, ≤ 10 words.
+- No `**Reviewed by**:` line and no AI marker: the member's yes on the preview
+  is the review.
 
 ## Step 1 — Guard: one plan per day
 
@@ -73,7 +68,7 @@ Check whether today's comment already exists on the issue:
 
 ```bash
 gh issue view <issue> -R <owner>/<repo> --json comments \
-  --jq '.comments[] | select(.body | startswith("### <yyyy/mm/dd>")) | .url'
+  --jq '.comments[] | select(.body | test("^#+ <yyyy/mm/dd>")) | .url'
 ```
 
 If it exists, **update it in place** (add missing targets) instead of posting a
@@ -83,8 +78,8 @@ second comment. Never duplicate a day.
 
 **Primary source — the skill prompt.** Read what the user said they want to do
 today and turn each intention into one checklist target. Attach a time tick only
-when the user gave one: a stated **deadline** → `` `hh:mm` ``; a fixed slot or
-meeting → `` `hh:mm - hh:mm` ``; otherwise leave the target plain (`- [ ] …`).
+when the user gave one: a stated **deadline** → `` `hh.mm` ``; a fixed slot or
+meeting → `` `hh.mm - hh.mm` ``; otherwise leave the target plain (`- [ ] …`).
 Rephrase each into a measurable deliverable (verb-first, ≤ 12 words); ask the
 user to clarify only if an intention is too vague to state as an output.
 
@@ -94,10 +89,9 @@ starting point and let them pick.
 
 **Supplements (only to enrich what the user said, never to override it):**
 
-1. **Yesterday's entry** on the issue: unfinished goals (`- [ ]` with
-   `— pending:` / `— blocked:` reasons) and the `<Upcoming targets>` bullet —
-   surface these as roll-forward candidates.
-2. **Today's calendar events** (meetings) → `` `hh:mm - hh:mm` `` items. Pull via
+1. **Yesterday's entry** on the issue: unfinished targets (`- [ ]` with
+   `— pending:` / `— blocked:` reasons) — surface these as roll-forward candidates.
+2. **Today's calendar events** (meetings) → `` `hh.mm - hh.mm` `` items. Pull via
    `fill-from-calendar.py` in `$DAILY_LOG_HOME` (needs `env.local.yaml`); skip
    silently if not configured. Events tagged `action-sync:` are execution-plan
    blocks, not meetings; the script leaves them out.
