@@ -144,3 +144,8 @@ section; resynced.
 **Duration**:
 - 2026/11/25_15:41 - 16:04 (0.4h): Rewrote the daily-log, daily-log-audit and daily-plan skills for the new day template.
 **Summary**: This commit moves the three daily skills to the lab's default day template. An entry now has a level-one date heading, a Short-Term Goal line, a Daily-Log heading and checkbox bullets with hh.mm ranges. It has no Reviewed by line, AI marker or Upcoming targets line. Jobs that share one time range sit under one parent bullet.
+
+### 2026/12/07 — [this commit] "Add the preview, reconcile and own-cards rules to the daily skills"
+**Duration**:
+- 2026/12/07_09:43 - 10:16 (0.6h): Added the preview-and-confirm rule to the four daily skills and the git push hook, aligned daily-plan with the SOP template, and made the skills read the member's own cards.
+**Summary**: Ian required that every GitHub post or edit is shown and confirmed first, so the four daily skills and the git push hook prompt now say so, and the push is no longer a yes for the daily-log post or the action-sync ticks. The /daily-log sweep of other repos waits for a yes on each commit message. daily-plan copies the SOP template exactly: no extra sections, links or invented time ticks at plan time. Each skill now checks the member's own Daily-log, Thesis MoM and Weekly Meeting cards first, and stops when one is missing. A correction of a skill's result is written back into the skill.

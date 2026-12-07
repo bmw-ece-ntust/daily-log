@@ -11,6 +11,75 @@ all lab repos** (the `daily-log-commit` workflow, per repo), then posts the day'
 entry — updating the existing daily-plan/log comment in place, or creating a new
 one only when none exists.
 
+## Safety: preview and confirm every write
+
+The member's rule: *"Every time you want to update or post, always show it to me first
+for review and confirmation."* This rule applies to every step below. No step overrides it.
+
+1. **Show the exact content.** For a new comment, show the full body. For an edit, show
+   a line diff of the old body against the new body. Name the target: the issue number
+   and the comment ID or URL.
+2. **Stop and wait for an explicit yes in chat.** Do not write before the yes. A yes from
+   an earlier run, or for other content, does not count.
+3. **A yes covers only the content shown.** If the content changes after the preview,
+   show a new preview and wait for a new yes.
+4. **No write is automatic.** A run started by `git push` Step 2 follows this rule. The
+   push is not a yes for the daily-log post.
+
+Writes in this skill: the commits and pushes of the Step 0 sweep, every `--apply` and
+`--create` run, the reorder, and every new or edited day comment.
+
+## Reconcile the skill after every correction
+
+The member's rule: *"Whenever I correct or revise a skill's result, reconcile the
+skill."* When the member corrects an entry, fix the entry (new preview, new yes). Then
+write the correction into this SKILL.md in the source repo (`daily-log`), reinstall with
+its `install.sh`, and show the diff. Commit the skill change only after the member's yes.
+
+Rules of 2026/12/07 that touch this skill:
+- **A done item belongs to the day it was finished.** Date it from the commit author
+  date (Asia/Taipei) or the STM/LTM session that finished it, never from today.
+- **The same item in other places is ticked by `/action-sync` Step 3b**: every copy in
+  the daily-log, the weekly cards, the minutes and the execution plan, with the same
+  evidence and done date. A partly done item stays open, and the member is asked.
+- **The morning plan keeps the SOP template** (`/daily-plan`): no extra sections, no
+  sub-bullets and no links before the evening log fills it.
+
+## Before anything: define your cards
+
+Every student keeps their own cards, and their numbers and formats differ. No skill uses
+another student's card. Each student defines their cards once, in `~/.claude/identity.sh`:
+
+| Card | Variable | What it holds |
+| --- | --- | --- |
+| Daily-log card | `PREFS_DAILYLOG_ISSUE` | The day's plan and daily-log, one comment per day |
+| Thesis MoM card | `PREFS_THESIS_ISSUE`; `PREFS_PLAN_COMMENT` for the execution plan comment | The minutes of the thesis meetings, and the execution plan |
+| Weekly Meeting card | `PREFS_WEEKLY_ISSUE`; `PREFS_WEEKLY_SHARED` (`yes` when several students write in it); `PREFS_WEEKLY_HEADER` (the first line of the member's section in a shared card) | The weekly report: the student's own card, or their section of a shared lab card |
+
+Check the cards before any other step:
+
+```bash
+. ~/.claude/identity.sh
+DAILYLOG="${PREFS_DAILYLOG_ISSUE:-}"; THESIS="${PREFS_THESIS_ISSUE:-}"
+WEEKLY="${PREFS_WEEKLY_ISSUE:-${PREFS_BIWEEKLY_ISSUE:-}}"
+for v in DAILYLOG THESIS WEEKLY; do
+  eval "x=\$$v"; case "$x" in ""|*NNN*) echo "MISSING: $v card" ;; *) echo "$v = $x" ;; esac
+done
+```
+
+If a card that this skill uses is missing, stop. Ask the member for it: the issue URL
+and, for a Weekly Meeting card, whether it is shared and the first line of their section.
+Show the exact lines for `~/.claude/identity.sh`, and write them only after a yes. Never
+use another student's card as a default, and never guess a card from the issue list.
+
+**The format comes from the member's own cards.** Before a write, read the member's
+latest comments on that card, and copy their headings, checkbox style and carry-over
+marks. The examples in this skill come from one student (Ian); they are not the rule
+for every student.
+
+Cards this skill uses: the Daily-log card. Step 2b and the LINE draft also read the
+Thesis MoM card.
+
 ## Model — Sonnet 5 for the writing, then back (mandatory)
 
 Writing a daily-log is structured-data cross-referencing plus short summary composition:
@@ -97,8 +166,10 @@ pushed, so the daily-log has commits + LTM records to cross-reference.
 
 4. **Run the `daily-log-commit` skill workflow for each repo with pending work**
    (reconcile the 4 project files, commit in SOP `work duration:` format, push,
-   write the LTM session record). Repos with nothing pending are skipped —
-   report them in one line. If a push fails (auth, diverged branch), report it
+   write the LTM session record). Before any commit, show one list: each repo with
+   pending work, its branch, its staged files and its full commit message. Commit and
+   push only after the member's yes on that list. Repos with nothing pending are
+   skipped — report them in one line. If a push fails (auth, diverged branch), report it
    and continue with the remaining repos; do not abort the sweep.
 
 Only after the sweep proceed to posting, so today's commits are visible to the
@@ -409,8 +480,8 @@ rather than by `main.py`:
    Print the returned `html_url`.
 
 **Scope: this skill writes the daily-log issue only.** Ticks and moved deadlines in
-the Thesis Discussion minutes and execution plan (#489), and in the member's own section
-of the weekly meeting minutes (#479), belong to `/action-sync`. Run it after the daily-log
+the minutes and execution plan on the Thesis MoM card, and in the member's report on the
+Weekly Meeting card, belong to `/action-sync`. Run it after the daily-log
 and the report, and preview each of its changes the same way.
 
 **Every push ends in `/action-sync`.** This includes a push this skill makes, and a push
@@ -435,8 +506,9 @@ ready after 15.00, say so.
 group (10/02 to 10/07):
 - **Header.** The first line is `yyyy/mm/dd: <Kind>`, where the kind is `Daily Plan`,
   `Daily Progress` or `Meeting with Prof. <Name>`.
-- **Link.** Then a blank line and the GitHub comment the message is about: the day's #366
-  comment for a plan or progress, the #489 minutes comment for a meeting.
+- **Link.** Then a blank line and the GitHub comment the message is about: the day's
+  comment on the Daily-log card for a plan or progress, the minutes comment on the Thesis
+  MoM card for a meeting.
 - **Summary.** Then `Summary:` and 1 to 4 numbered lines.
 - **Results.** Only a Daily Progress adds `Results:` with the Overleaf link.
 - **Paper text, not activity.** Each line names paper text: the section, paragraph or

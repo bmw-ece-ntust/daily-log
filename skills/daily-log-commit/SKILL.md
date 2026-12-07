@@ -16,6 +16,27 @@ See `skills/daily-log/SKILL.md` for the full statement.
 
 The commit half of the BMW Lab daily-log SOP. (The posting half is `daily-log`.)
 
+## Safety: preview and confirm every write
+
+The member's rule: *"Every time you want to update or post, always show it to me first
+for review and confirmation."* This rule applies to every step below. No step overrides it.
+
+1. **Show the exact content.** Before `git commit`, show the full commit message and the
+   list of staged files. Name the target: the repo and the branch.
+2. **Stop and wait for an explicit yes in chat.** One exception: when the member typed
+   the push instruction (`git push`) for this repo, that instruction is the yes for the
+   commit and the push. Show the message in chat before the commit all the same. A
+   commit that `/daily-log` Step 0 starts in another repo has no typed instruction, so
+   it waits for a yes.
+3. **A yes covers only the content shown.** If the message or the staged files change
+   after the preview, show a new preview and wait for a new yes.
+4. **Every post to GitHub after the push needs its own yes.** `git push` Step 2
+   (`/daily-log`) and Step 3 (`/action-sync`) show the exact comment body or diff, and
+   write only after a yes. The push is not a yes for them.
+
+Writes in this skill: `git commit` and `git push` (Steps 4 and 5). The LTM session
+record (Step 6) goes to the member's own memory database, not to a shared place.
+
 ## When to run
 
 Only when the user's message is, in substance, the instruction to commit/push —
@@ -89,5 +110,6 @@ old hook that fired on any literal match.
 
 ## Notes
 
-- This is the only auto-commit path; typing the push instruction is explicit intent.
+- This is the only commit path without a separate yes: typing the push instruction is
+  explicit intent for the commit and the push. It is not a yes for any issue post.
 - Tier-1 offline (memory) does not block the commit — push anyway, skip step 6.

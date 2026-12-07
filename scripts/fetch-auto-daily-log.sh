@@ -41,18 +41,21 @@ echo ""
 
 # --- Step 3: the planning loop. After the daily-log is posted, /action-sync ticks the
 # action items the pushed commits complete (thesis minutes, execution plan, daily-log
-# pending items, the member's own BiWeekly lines), mirrors the execution plan into
-# Google Calendar, and reports what is open plus the time check. Only when the skill
+# pending items, the member's own BiWeekly lines), and reports what is open plus the
+# time check. Every write is previewed and waits for the member's yes. The Google
+# Calendar mirror is paused. Only when the skill
 # is installed; it self-restricts to the lab orgs like Step 2.
 # Canonical: SOP daily-log.md#step-3--sync-the-action-items-and-the-plan
 step3_action_sync() {
     [ -f "$HOME/.claude/skills/action-sync/SKILL.md" ] || return 0
     cat <<'STEP3'
 Step 3 (only after Step 2): run the **action-sync** skill
-(~/.claude/skills/action-sync/SKILL.md) — tick the action items these commits
-complete, with 7-digit-hash evidence links; sync the execution plan to Google
-Calendar; then report every open item by deadline and the time check (buffer,
-and when to work extra). Never create a branch, worktree, or repository.
+(~/.claude/skills/action-sync/SKILL.md) — propose ticks for the action items
+these commits complete, with 7-digit-hash evidence links; then report every
+open item by deadline and the time check (buffer, and when to work extra).
+Show every tick, re-date and pending-list change as one diff, naming each
+issue and comment, and write nothing before the member's explicit yes.
+Never create a branch, worktree, or repository.
 STEP3
 }
 
@@ -66,8 +69,13 @@ This is genuine commit/push intent. Step 1: run the **daily-log-commit** skill
 (~/.claude/skills/daily-log-commit/SKILL.md) using the SESSION TIMING above —
 reconcile the 4 project files, commit in SOP work-duration format, push, write
 the LTM session record. Step 2 (only after the push succeeds): run the
-**daily-log** skill to post today's entry to the lab progress issue (it
+**daily-log** skill to draft today's entry for the lab progress issue (it
 self-restricts to the lab orgs, so it no-ops elsewhere).
+PREVIEW RULE: the typed push covers only this repo's commit and push. Before
+ANY GitHub post or edit in Step 2 or Step 3 (new comment, comment PATCH,
+--apply), show the exact content: the full body of a new comment, or a line
+diff for an edit, with the issue number and comment URL. Then stop and wait
+for the member's explicit yes. A yes covers only the content shown.
 SKILLPTR
     step3_action_sync
     exit 0
@@ -112,8 +120,10 @@ cat <<'STEP2'
 ### Step 2 — Post the daily-log to GitHub
 
 The block above was **Step 1** — it wrote the repo (reconcile, commit, push).
-Now run **Step 2**: invoke the **`/daily-log`** skill to post today's entry to the
-member's own daily-log issue (`PREFS_DAILYLOG_ISSUE`). The skill seeds from the
+Now run **Step 2**: invoke the **`/daily-log`** skill to draft today's entry for the
+member's own daily-log issue (`PREFS_DAILYLOG_ISSUE`). Show the exact comment body
+(or a line diff of the existing day comment, with its URL) and post only after the
+member's explicit yes. The push is not a yes for the post. The skill seeds from the
 LTM + commit history, edits the day's existing daily-plan/daily-log comment in
 place (creating one only if none exists), catches up any missing weekdays, and
 attaches evidence links. It self-restricts to the lab orgs (`bmw-ece-ntust`,

@@ -22,6 +22,8 @@ Prioritized task list. `[x]` = done, `[ ]` = open.
 
 ## Done
 
+- [x] Preview-and-confirm rule in every daily skill and the git push hook; daily-plan follows the SOP template; skills read the member's own cards (2026/12/07).
+
 - [x] Chain a Step 2 reminder onto `scripts/fetch-auto-daily-log.sh` so the git-push hook prompts `/daily-log` (post to `progress-plan#366`) right after Step 1's commit+push succeeds.
 - [x] Migrate all LTM references from MySQL/`mysql-memory` MCP to per-user PostgreSQL (`llm-skill-ltm`).
 - [x] Add `[owner/repo]` project tags to the bullet contract in `dailylog_md.py`.

@@ -14,6 +14,57 @@ See `skills/daily-log/SKILL.md` for the full statement.
 
 # /daily-log-audit
 
+## Safety: preview and confirm every write
+
+The member's rule: *"Every time you want to update or post, always show it to me first
+for review and confirmation."* This rule applies to every step below. No step overrides it.
+
+1. **Show the exact content.** For a new comment, show the full body. For an edit, show
+   a line diff of the old body against the new body. Name the target: the issue number
+   and the comment ID or URL.
+2. **Stop and wait for an explicit yes in chat.** Do not write before the yes. A yes from
+   an earlier run, or for other content, does not count.
+3. **A yes covers only the content shown.** If the content changes after the preview,
+   show a new preview and wait for a new yes. A yes on one batch does not cover the next.
+4. **No write is automatic.** A one-character fix follows this rule too.
+
+Writes in this skill: each `REWRITE` edit (PATCH), each `MISSING` day (new comment), and
+the reorder (`reorder-comments.py --apply`).
+
+## Before anything: define your cards
+
+Every student keeps their own cards, and their numbers and formats differ. No skill uses
+another student's card. Each student defines their cards once, in `~/.claude/identity.sh`:
+
+| Card | Variable | What it holds |
+| --- | --- | --- |
+| Daily-log card | `PREFS_DAILYLOG_ISSUE` | The day's plan and daily-log, one comment per day |
+| Thesis MoM card | `PREFS_THESIS_ISSUE`; `PREFS_PLAN_COMMENT` for the execution plan comment | The minutes of the thesis meetings, and the execution plan |
+| Weekly Meeting card | `PREFS_WEEKLY_ISSUE`; `PREFS_WEEKLY_SHARED` (`yes` when several students write in it); `PREFS_WEEKLY_HEADER` (the first line of the member's section in a shared card) | The weekly report: the student's own card, or their section of a shared lab card |
+
+Check the cards before any other step:
+
+```bash
+. ~/.claude/identity.sh
+DAILYLOG="${PREFS_DAILYLOG_ISSUE:-}"; THESIS="${PREFS_THESIS_ISSUE:-}"
+WEEKLY="${PREFS_WEEKLY_ISSUE:-${PREFS_BIWEEKLY_ISSUE:-}}"
+for v in DAILYLOG THESIS WEEKLY; do
+  eval "x=\$$v"; case "$x" in ""|*NNN*) echo "MISSING: $v card" ;; *) echo "$v = $x" ;; esac
+done
+```
+
+If a card that this skill uses is missing, stop. Ask the member for it: the issue URL
+and, for a Weekly Meeting card, whether it is shared and the first line of their section.
+Show the exact lines for `~/.claude/identity.sh`, and write them only after a yes. Never
+use another student's card as a default, and never guess a card from the issue list.
+
+**The format comes from the member's own cards.** Before a write, read the member's
+latest comments on that card, and copy their headings, checkbox style and carry-over
+marks. The examples in this skill come from one student (Ian); they are not the rule
+for every student.
+
+Cards this skill uses: the Daily-log card.
+
 Audits the **entire daily-log history** against the current SOP
 [Formatting Standards](https://github.com/bmw-ece-ntust/SOP/blob/master/daily-log.md#formatting-standards)
 and repairs it: old entries written under earlier formats are rewritten in place,
@@ -139,9 +190,11 @@ and `MISSING` days move to step 3.**
 
 ### 4. Apply + report
 
-Dry-run first: show the triage table and, for each `REWRITE` day, an old→new body
-diff. Only after explicit confirmation, apply the edits **in batches of ~10 days**
-(oldest first), reporting progress per batch so an interruption loses little. Finish
+Dry-run first: show the triage table. Then work **in batches of ~10 days** (oldest
+first). For each batch, show an old→new body diff for each `REWRITE` day and the full
+body for each `MISSING` day, with the comment URL or issue number. Apply a batch only
+after an explicit yes on that batch, and report progress per batch so an interruption
+loses little. Finish
 with `reorder-comments.py --since <epoch> --until today` (dry-run → confirm →
 `--apply`) if order changed, and report:
 **days audited / OK / rewritten / filled / skipped / still missing evidence**.

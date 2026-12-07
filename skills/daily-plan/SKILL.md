@@ -14,6 +14,66 @@ See `skills/daily-log/SKILL.md` for the full statement.
 
 # /daily-plan
 
+## Safety: preview and confirm every write
+
+The member's rule: *"Every time you want to update or post, always show it to me first
+for review and confirmation."* This rule applies to every step below. No step overrides it.
+
+1. **Show the exact content.** For a new comment, show the full body. For an edit, show
+   a line diff of the old body against the new body. Name the target: the issue number
+   and the comment ID or URL.
+2. **Stop and wait for an explicit yes in chat.** Do not write before the yes. A yes from
+   an earlier run, or for other content, does not count.
+3. **A yes covers only the content shown.** If the content changes after the preview,
+   show a new preview and wait for a new yes.
+4. **No write is automatic.** A yes on the day's plan is not a yes on the re-plan. The
+   `/action-sync` Step 6 re-plan shows its own diff and waits for its own yes.
+
+Writes in this skill: the day's plan comment (new, or an edit of the existing one) and,
+on a priority change, the `/action-sync` re-plan.
+
+## Reconcile the skill after every correction
+
+The member's rule: *"Whenever I correct or revise a skill's result, reconcile the
+skill."* When the member corrects a plan, fix the plan (new preview, new yes). Then write
+the correction into this SKILL.md in the source repo (`daily-log`), reinstall with its
+`install.sh`, and show the diff. Commit the skill change only after the member's yes.
+
+## Before anything: define your cards
+
+Every student keeps their own cards, and their numbers and formats differ. No skill uses
+another student's card. Each student defines their cards once, in `~/.claude/identity.sh`:
+
+| Card | Variable | What it holds |
+| --- | --- | --- |
+| Daily-log card | `PREFS_DAILYLOG_ISSUE` | The day's plan and daily-log, one comment per day |
+| Thesis MoM card | `PREFS_THESIS_ISSUE`; `PREFS_PLAN_COMMENT` for the execution plan comment | The minutes of the thesis meetings, and the execution plan |
+| Weekly Meeting card | `PREFS_WEEKLY_ISSUE`; `PREFS_WEEKLY_SHARED` (`yes` when several students write in it); `PREFS_WEEKLY_HEADER` (the first line of the member's section in a shared card) | The weekly report: the student's own card, or their section of a shared lab card |
+
+Check the cards before any other step:
+
+```bash
+. ~/.claude/identity.sh
+DAILYLOG="${PREFS_DAILYLOG_ISSUE:-}"; THESIS="${PREFS_THESIS_ISSUE:-}"
+WEEKLY="${PREFS_WEEKLY_ISSUE:-${PREFS_BIWEEKLY_ISSUE:-}}"
+for v in DAILYLOG THESIS WEEKLY; do
+  eval "x=\$$v"; case "$x" in ""|*NNN*) echo "MISSING: $v card" ;; *) echo "$v = $x" ;; esac
+done
+```
+
+If a card that this skill uses is missing, stop. Ask the member for it: the issue URL
+and, for a Weekly Meeting card, whether it is shared and the first line of their section.
+Show the exact lines for `~/.claude/identity.sh`, and write them only after a yes. Never
+use another student's card as a default, and never guess a card from the issue list.
+
+**The format comes from the member's own cards.** Before a write, read the member's
+latest comments on that card, and copy their headings, checkbox style and carry-over
+marks. The examples in this skill come from one student (Ian); they are not the rule
+for every student.
+
+Cards this skill uses: the Daily-log card. The plan supplement (Step 2) also reads the
+execution plan on the Thesis MoM card when it is defined.
+
 Post today's **plan** as the day's comment bubble on the lab progress issue —
 **before any work starts** (SOP: *"Do not take any action before planning"*).
 
@@ -29,6 +89,12 @@ Target issue: your own daily-log issue (`PREFS_DAILYLOG_ISSUE` in `~/.claude/ide
 Timezone: Asia/Taipei (GMT+8).
 
 ## Format
+
+**Copy the SOP template exactly** ([Writing Daily-plan (morning)](https://github.com/bmw-ece-ntust/SOP/blob/master/daily-log.md#writing-daily-plan-morning)).
+Where this SKILL.md and the SOP disagree, the SOP wins. The comment holds only
+`# yyyy/mm/dd`, `**Short-Term Goal**:`, `**Daily-Log**:` and plain `- [ ] <target>`
+lines: no extra sections (no `**Action Items**:`), no sub-bullets, no links (rule of
+2026/12/07).
 
 Same skeleton as the daily-log [Formatting Standards](https://github.com/bmw-ece-ntust/SOP/blob/master/daily-log.md#formatting-standards),
 so the evening log patches it in place — but targets are a checklist and time
@@ -49,9 +115,9 @@ Time-tick rules per checklist item:
 
 | Form | When |
 | --- | --- |
-| `- [ ] <target>` | User hasn't defined today's agenda time for it |
-| `` - [ ] `hh.mm` : <target> `` | A **deadline** is known |
-| `` - [ ] `hh.mm - hh.mm` : <target> `` | A **duration** is defined (e.g. a meeting) |
+| `- [ ] <target>` | The default: the member has not stated a time for it |
+| `` - [ ] `hh.mm` : <target> `` | The member states a **deadline** |
+| `` - [ ] `hh.mm - hh.mm` : <target> `` | A meeting with a **fixed slot** |
 
 - **Targets are measurable deliverables** — an observable output (a figure, a
   passing test, a merged PR, a doc section), never a vague activity
@@ -109,26 +175,26 @@ moves the Google Calendar events to match.
 
 ## Step 3 — Confirm, then post
 
-Show the composed plan as a draft. Only after the user confirms:
+Show the composed plan as a draft, with the target issue. If the day already has a
+comment, show the line diff against its live body and its comment URL instead, and edit
+that comment. Only after the user confirms, post a new comment:
 
 ```bash
 gh issue comment <issue> -R <owner>/<repo> --body-file <draft>
 ```
 
-**Concise and precise (the member's rule, 10/08).** Each item is one line:
-`` `hh.mm - hh.mm` : <outcome in the paper, ≤ 12 words> ([mm/dd Prof. <Name>](<minutes link>)) ``.
-- **Outcome.** Name the section and what it will say or show. Leave out the reasoning:
-  the minutes behind the link carry it.
-- **Reference.** A short one, for the meeting the target comes from:
-  `([10/06 Prof. Gu](…))`, or `([10/07 minutes](…))` when no professor is named.
-- **Times.** Split a slot around lunch instead of covering it
-  (`` `11.00 - 11.30`, `12.30 - 13.30` ``).
+**Concise and precise (the member's rule, 10/08; format corrected 2026/12/07).** Each
+item is one plain line, `- [ ] <outcome in the paper, ≤ 12 words>`, as in the SOP template.
+- **Outcome.** Name the section and what it will say or show. Leave out the reasoning.
+- **No links and no minutes reference at plan time.** The evening log adds the evidence.
+- **No invented time ticks.** Only a meeting with a fixed slot gets `hh.mm - hh.mm`. Only
+  a deadline the member states gets `hh.mm`.
 - **Example.** Too long:
   `Sec. I-A3 Dynamic RA-RU Allocation and Transient Analysis finished: why reservation
   makes R_i vary, and why only a transient model captures it`. Right:
-  `Sec. I-A3 dynamic RA-RU allocation finished ([10/06 Prof. Gu](…))`.
-- **LINE summary lines** follow the same rule, with the reference in brackets and no
-  link: `Sec. 1.1: finish the dynamic RA-RU part (10/06 Prof. Gu)`.
+  `- [ ] Sec. I-A3 dynamic RA-RU allocation finished`.
+- **LINE summary lines** (Step 4) may name the meeting a target comes from, in brackets
+  and with no link: `Sec. 1.1: finish the dynamic RA-RU part (10/06 Prof. Gu)`.
 
 ## Step 4 — LINE draft for the lab group (always)
 
@@ -137,7 +203,7 @@ After the plan is posted, give the member the LINE message for it, without being
 ```
 yyyy/mm/dd: Daily Plan
 
-<html_url of the day's #366 comment>
+<html_url of the day's comment on the Daily-log card>
 
 Summary:
 1. <the day's first target, as paper text>
@@ -159,8 +225,9 @@ Summary:
 group (10/02 to 10/07):
 - **Header.** The first line is `yyyy/mm/dd: <Kind>`, where the kind is `Daily Plan`,
   `Daily Progress` or `Meeting with Prof. <Name>`.
-- **Link.** Then a blank line and the GitHub comment the message is about: the day's #366
-  comment for a plan or progress, the #489 minutes comment for a meeting.
+- **Link.** Then a blank line and the GitHub comment the message is about: the day's
+  comment on the Daily-log card for a plan or progress, the minutes comment on the Thesis
+  MoM card for a meeting.
 - **Summary.** Then `Summary:` and 1 to 4 numbered lines.
 - **Results.** Only a Daily Progress adds `Results:` with the Overleaf link.
 - **Paper text, not activity.** Each line names paper text: the section, paragraph or
