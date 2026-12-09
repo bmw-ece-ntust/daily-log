@@ -172,6 +172,29 @@ pushed, so the daily-log has commits + LTM records to cross-reference.
    skipped — report them in one line. If a push fails (auth, diverged branch), report it
    and continue with the remaining repos; do not abort the sweep.
 
+5. **Sweep the remote devices too.** Work done through VS Code Remote-SSH (for example
+   on the lab DGX) sits in that device's clones, and steps 1–4 never see it. Scan every
+   device in `PREFS_STM_REMOTES` with one read-only call (it also scans this machine):
+
+   ```bash
+   bash "$DAILY_LOG_HOME/scripts/pending-work.sh"          # TSV; --json for parsing
+   ```
+
+   Each row names the `device` (the ssh destination), `path`, `repo`, `branch`,
+   `dirty`, `ahead` and `git_email`. For a remote row, run the same commit workflow
+   on that device, with every command sent through `ssh <device> "cd <path> && ..."`:
+   - Read the diff and the four project files over ssh, and follow that repo's own
+     commit SOP (`paper-commit` for a LaTeX repo, `daily-log-commit` otherwise).
+     Write an edited file back with `ssh <device> "cat > <path>/<file>" < <local tmp>`.
+   - Put the remote repos in the same single preview list as the local ones, each
+     labelled with its device. Commit and push only after the member's yes.
+   - An empty `git_email` means a commit on that device fails. Stop for that repo and
+     ask the member to set `git config --global user.name/user.email` there.
+   - A large `dirty` count (hundreds of files) is usually generated output. Ask whether
+     to commit it or add it to `.gitignore`; never stage it unasked.
+   - A `WARNING remote device ... unreachable` line means that device was not swept.
+     Say so before posting, because its work has no commit evidence yet.
+
 Only after the sweep proceed to posting, so today's commits are visible to the
 commit search.
 
@@ -258,6 +281,22 @@ Build each day's detail from two sources of truth, then attach evidence.
    midnight; `--sessions` gives per-session rows and `--json` machine-readable output.
    Prefer the LTM when it answers, and treat STM as the next rung, never as a shortcut
    past a drain that would have worked.
+
+   **Work on other devices is in STM too — read every device, not only this one.**
+   A device that is used through VS Code Remote-SSH (for example the lab DGX), or under
+   a different Claude account, keeps its transcripts on that device only. Its sessions
+   reach the LTM only when that device has a Vault login, so without one they are
+   missing from every log written on another machine. `stm-window.sh` reads each device
+   in `PREFS_STM_REMOTES` (`~/.claude/identity.sh`, space-separated ssh destinations)
+   over SSH, merges the rows, and tags them `remote:<host>`; `--remote <host>` adds one
+   for a single run. Every step:
+   - Run `stm-window.sh` once per day range, even when the LTM answered, and compare
+     its `remote:*` rows with the LTM rows. A remote session that the LTM lacks is
+     missing work: log it from the STM times.
+   - A `WARNING remote device '<host>' unreachable` line means that device's work is
+     not in the result. Tell the member which device is missing before the preview,
+     and never present the day as complete.
+   - Name the device in the evidence footer when a bullet comes from a remote row.
 
    **`??:??` is a last resort, not a shortcut.** A placeholder time may be published
    only after all four sources fail for that interval: (1) LTM worklogs *after* the

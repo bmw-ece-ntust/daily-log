@@ -132,6 +132,13 @@ not the length of the history.
   (`activity` rows supplement days with no worklog; `session.doc_url` supplies
   ready evidence links.)
 
+- **STM truth from every device**, run once over the same scope:
+  `bash "$LTM_HOME/scripts/stm-window.sh" --since <epoch>`. It reads this machine
+  and every device in `PREFS_STM_REMOTES` over SSH, and tags a remote row
+  `remote:<host>`. A device without a Vault login never writes to the LTM, so a
+  repo-day that only STM shows is `MISSING`, not `OK`. A `WARNING remote device`
+  line means the audit is incomplete for that device: say so in the report.
+
 - **Commit-side evidence**: the tool's reminder covers missing days + missing links:
   `"$TOOL/.venv/bin/python" main.py --generate-reminder reminder.md --since <epoch>`.
 

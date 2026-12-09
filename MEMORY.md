@@ -149,3 +149,8 @@ section; resynced.
 **Duration**:
 - 2026/12/07_09:43 - 10:16 (0.6h): Added the preview-and-confirm rule to the four daily skills and the git push hook, aligned daily-plan with the SOP template, and made the skills read the member's own cards.
 **Summary**: Ian required that every GitHub post or edit is shown and confirmed first, so the four daily skills and the git push hook prompt now say so, and the push is no longer a yes for the daily-log post or the action-sync ticks. The /daily-log sweep of other repos waits for a yes on each commit message. daily-plan copies the SOP template exactly: no extra sections, links or invented time ticks at plan time. Each skill now checks the member's own Daily-log, Thesis MoM and Weekly Meeting cards first, and stops when one is missing. A correction of a skill's result is written back into the skill.
+
+### 2026/12/09 — [this commit] "Sweep and log the work on remote devices"
+**Duration**:
+- 2026/12/09_13:51 - 14:40 (0.8h): Added scripts/pending-work.sh and the remote-device steps to the daily-log and daily-log-audit skills.
+**Summary**: Work done through VS Code Remote-SSH (the lab DGX) stays in that device's clones and transcripts, so /daily-log on the Mac never committed it or logged its hours. scripts/pending-work.sh lists the lab repos with uncommitted or unpushed work on this machine and on every device in PREFS_STM_REMOTES; it sends itself through `ssh host bash -s`, so the remote needs nothing installed. Step 0 now sweeps those repos over ssh in the same preview list, and Step 2 and the audit read the remote session windows from stm-window.sh. Gotcha: a device without git user.email cannot commit, and a repo with hundreds of dirty files is usually generated output; the sweep stops and asks for both.
