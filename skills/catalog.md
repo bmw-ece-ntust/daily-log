@@ -11,14 +11,16 @@ references this repo, it no longer carries these skills.
 | `daily-plan` | global | `/daily-plan` | Post the morning plan for today to your own daily-log issue: a checklist of measurable targets (time ticks optional — none / `hh:mm` deadline / `hh:mm - hh:mm` duration). The evening log fills the same comment. |
 | `daily-log-commit` | global | `/daily-log-commit` (auto on real `git push`) | Reconcile the 4 project files, commit in SOP `work duration:` format, push, write an LTM session record. Lab orgs only. |
 | `daily-log` | global | `/daily-log` | Sweep all lab repos with the `daily-log-commit` workflow (commit + push pending work), then post entries to your own daily-log issue from LTM worklogs + commits (cross-verified) — updating the day's existing plan/log comment in place, creating one only if none exists. Uses this repo's Python tool (`$DAILY_LOG_HOME`). Keeps a member-written day comment verbatim, previews every write, and on request gives the LINE "Daily Progress" report first. |
+| `sync-all` | global | `/sync-all` | One command from any device and client: sweep and push the pending work on every device (this machine + `PREFS_STM_REMOTES`), post the daily-log for every day since each device's last sync, tick the action items, update the plan, give the LINE draft. Reads device-local STM only, never account-level history (the Claude account can be shared). Per-device last-sync marks via `scripts/sync-state.sh`. |
 | `daily-log-audit` | global | `/daily-log-audit` | Full-history audit: recheck every day against the current SOP format, rewrite non-conforming entries, fill missing days (supersedes `verify-daily-log`; pass `--since <date>` for the old quick gap-check scope). Token-efficient. |
 
 ## Layout
 
 ```
 main.py, src/, reorder-comments.py, fill-from-calendar.py   the Python tool
-scripts/   fetch-auto-daily-log.sh (UserPromptSubmit hook), auto-daily-log.md (SOP fallback)
-skills/    daily-plan, daily-log, daily-log-commit, daily-log-audit
+scripts/   fetch-auto-daily-log.sh (UserPromptSubmit hook), auto-daily-log.md (SOP fallback),
+           pending-work.sh and sync-state.sh (cross-device sweep and per-device last sync)
+skills/    daily-plan, daily-log, daily-log-commit, daily-log-audit, sync-all
 install.sh wires skills + hook + DAILY_LOG_HOME + tool venv
 ```
 

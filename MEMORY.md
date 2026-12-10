@@ -154,3 +154,8 @@ section; resynced.
 **Duration**:
 - 2026/12/09_13:51 - 14:40 (0.8h): Added scripts/pending-work.sh and the remote-device steps to the daily-log and daily-log-audit skills.
 **Summary**: Work done through VS Code Remote-SSH (the lab DGX) stays in that device's clones and transcripts, so /daily-log on the Mac never committed it or logged its hours. scripts/pending-work.sh lists the lab repos with uncommitted or unpushed work on this machine and on every device in PREFS_STM_REMOTES; it sends itself through `ssh host bash -s`, so the remote needs nothing installed. Step 0 now sweeps those repos over ssh in the same preview list, and Step 2 and the audit read the remote session windows from stm-window.sh. Gotcha: a device without git user.email cannot commit, and a repo with hundreds of dirty files is usually generated output; the sweep stops and asks for both.
+
+### 2026/12/09 — [this commit] "Add the sync-all skill"
+**Duration**:
+- 2026/12/09_16:39 - 16:51 (0.2h): Wrote the sync-all skill and scripts/sync-state.sh.
+**Summary**: /sync-all brings the whole record up to date from any device or client. It pushes the pending work on every device, posts the daily-log for every day since each device's last sync, ticks the action items, updates the plan and gives the LINE draft. scripts/sync-state.sh keeps the last-sync mark per device in ~/.claude/sync-all.last, so an unreachable device keeps its old mark. The skill reads device-local session history only, because the Claude account can be shared. install.sh and skills/catalog.md list the new skill.
