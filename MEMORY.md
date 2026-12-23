@@ -159,3 +159,8 @@ section; resynced.
 **Duration**:
 - 2026/12/09_16:39 - 16:51 (0.2h): Wrote the sync-all skill and scripts/sync-state.sh.
 **Summary**: /sync-all brings the whole record up to date from any device or client. It pushes the pending work on every device, posts the daily-log for every day since each device's last sync, ticks the action items, updates the plan and gives the LINE draft. scripts/sync-state.sh keeps the last-sync mark per device in ~/.claude/sync-all.last, so an unreachable device keeps its old mark. The skill reads device-local session history only, because the Claude account can be shared. install.sh and skills/catalog.md list the new skill.
+
+### 2026/12/23 — [this commit] "Name each evidence link by its result"
+**Duration**:
+- 2026/12/23_07:58 - 08:23 (0.1h): Added the link rule to the daily-log skill.
+**Summary**: Ian said that a link that shows only a hash confuses the reader, and Prof. Ray wants the document heading and the action item to use the same words. The daily-log skill now says how a link looks: no visible hash, one result linked on its phrase, and one indented bullet per result when there are several, with the title of the section it opens. The same rule is in `/action-sync`, `/meeting-minutes` and the SOP `daily-log.md`.

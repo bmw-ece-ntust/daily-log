@@ -314,6 +314,15 @@ Build each day's detail from two sources of truth, then attach evidence.
    ```
    Use the 7-digit sha for the evidence link (`.../tree/<7hex>#<section>`).
 
+   **How the link looks** (rule of 2026/12/23):
+   - The link never shows a hash. The hash stays inside the address.
+   - One result: the link is on the phrase that names the result.
+   - Several results, or extra information: one indented bullet for each, with a brief
+     action item and a link that shows the title of the section it opens.
+   - A link to a `.md` section shows the heading title. For new work, the outcome in the
+     bullet and the heading in the document use the same words (Prof. Ray). Write the
+     heading first, then copy it into the bullet.
+
 3. **Verify + compose** in the lab's default day template (`daily-log.md` Formatting
    Standards): one bullet per interval `` - [x] `HH.MM - HH.MM` : [<achieved
    target>](doc link) ``, linking the **study-notes documentation** at that commit
