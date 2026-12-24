@@ -164,3 +164,8 @@ section; resynced.
 **Duration**:
 - 2026/12/23_07:58 - 08:23 (0.1h): Added the link rule to the daily-log skill.
 **Summary**: Ian said that a link that shows only a hash confuses the reader, and Prof. Ray wants the document heading and the action item to use the same words. The daily-log skill now says how a link looks: no visible hash, one result linked on its phrase, and one indented bullet per result when there are several, with the title of the section it opens. The same rule is in `/action-sync`, `/meeting-minutes` and the SOP `daily-log.md`.
+
+### 2026/12/24 — [this commit] "List every finished action item in the LINE Daily Progress"
+**Duration**:
+- 2026/12/24_00:01 - 00:02 (0.1h): Changed the summary rule of the LINE Daily Progress and installed the skill.
+**Summary**: Ian wants the Daily Progress post to list all the finished action items of the day, then the pending ones. The limit of 1 to 4 lines now applies only to the Daily Plan.

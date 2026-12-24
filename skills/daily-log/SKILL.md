@@ -557,7 +557,8 @@ group (10/02 to 10/07):
 - **Link.** Then a blank line and the GitHub comment the message is about: the day's
   comment on the Daily-log card for a plan or progress, the minutes comment on the Thesis
   MoM card for a meeting.
-- **Summary.** Then `Summary:` and 1 to 4 numbered lines.
+- **Summary.** Then `Summary:` and numbered lines: 1 to 4 for a Daily Plan. A Daily
+  Progress lists every finished action item of the day (Ian, 2026/12/24).
 - **Results.** Only a Daily Progress adds `Results:` with the Overleaf link.
 - **Paper text, not activity.** Each line names paper text: the section, paragraph or
   table, in the member's own numbering (`Sec. 1.1 Related Work`, `Sec. 1.2
@@ -584,7 +585,9 @@ Results:
 <results link>
 ```
 
-- **Summary.** One numbered line per daily-log outcome, in the member's naming. Ian
+- **Summary.** One numbered line per finished action item of the daily-log, then the
+  pending items. Leave none out: the member's rule (Ian, 2026/12/24) is *"listing all the
+  finished action items"*. Use the member's naming. Ian
   writes `Sec. 1.1` / `Sec. 1.2`. A pending item states only the reason the member gave;
   never invent one.
 - **Results.** For a paper project, use the Overleaf project URL recorded in the repo
